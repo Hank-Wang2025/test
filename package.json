@@ -1,0 +1,13 @@
+{
+  "name": "music-therapy-electron-app",
+  "version": "1.0.0",
+  "description": "Electron desktop app for Music Therapy System",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node tests/run-tests.js"
+  },
+  "dependencies": {
+    "electron": "28.3.3"
+  }
+}

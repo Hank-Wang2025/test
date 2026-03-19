@@ -1,0 +1,46 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+module.exports = function testIndexHtml() {
+  const html = fs.readFileSync(path.join(__dirname, "..", "ui", "index.html"), "utf8");
+
+  assert.match(html, /音乐疗愈系统/);
+  assert.match(html, /让音乐陪你进入平稳、放松的疗愈节奏/);
+  assert.match(html, /运行状态/);
+  assert.match(html, /疗程状态/);
+  assert.match(html, /当前阶段/);
+  assert.match(html, /剩余时间/);
+  assert.match(html, /音乐状态/);
+  assert.match(html, /待机中/);
+  assert.match(html, /未播放/);
+  assert.match(html, /id="start-button"/);
+  assert.match(html, /id="stop-button"/);
+  assert.match(html, /id="emotion-state"/);
+  assert.match(html, /id="emotion-anxious-button"/);
+  assert.match(html, /id="emotion-relaxed-button"/);
+  assert.match(html, /id="emotion-fatigued-button"/);
+  assert.match(html, /id="status"/);
+  assert.match(html, /id="session-status"/);
+  assert.match(html, /id="session-phase"/);
+  assert.match(html, /id="session-time"/);
+  assert.match(html, /id="therapy-plan-music"/);
+  assert.match(html, /id="therapy-plan-massage"/);
+  assert.match(html, /id="therapy-plan-aroma"/);
+  assert.match(html, /id="therapy-plan-light"/);
+  assert.match(html, /id="playback-button"/);
+  assert.match(html, /id="playback-status"/);
+  assert.match(html, /id="therapy-audio"/);
+  assert.match(html, /\.\.\/music\/test\.mp3/);
+  assert.match(html, /\u60c5\u7eea\u966a\u4f34/);
+  assert.match(html, /\u5f53\u524d\u60c5\u7eea/);
+  assert.match(html, /\u7597\u7a0b\u5efa\u8bae/);
+  assert.match(html, /\u97f3\u4e50/);
+  assert.match(html, /\u6309\u6469/);
+  assert.match(html, /\u9999\u85b0/);
+  assert.match(html, /\u706f\u5149/);
+  assert.match(html, /\u7126\u8651/);
+  assert.match(html, /\u653e\u677e/);
+  assert.match(html, /\u75b2\u52b3/);
+  assert.match(html, /renderer\.js/);
+};

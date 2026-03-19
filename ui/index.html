@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>音乐疗愈系统</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg-deep: #11172b;
+        --bg-mid: #1a2343;
+        --panel-line: rgba(113, 151, 225, 0.14);
+        --text-main: #f4f7ff;
+        --text-soft: #9ea9cf;
+        --text-dim: #6f7aa4;
+        --accent-cyan: #5bd7d9;
+        --accent-blue: #4f96ff;
+        --accent-glow: rgba(91, 215, 217, 0.26);
+        --shadow-deep: 0 42px 96px rgba(4, 8, 24, 0.56);
+        --progress-track: rgba(32, 72, 129, 0.58);
+        --progress-fill: linear-gradient(90deg, #56d8d8, #4b96ff);
+        font-family: "Microsoft YaHei UI", "PingFang SC", sans-serif;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at 14% 10%, rgba(72, 154, 255, 0.16), transparent 24%),
+          radial-gradient(circle at 82% 16%, rgba(89, 218, 220, 0.12), transparent 24%),
+          radial-gradient(circle at 50% 100%, rgba(89, 113, 207, 0.16), transparent 38%),
+          linear-gradient(180deg, #0b1020 0%, var(--bg-deep) 42%, #171d36 100%);
+        color: var(--text-main);
+      }
+
+      .app-shell {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 28px 16px;
+      }
+
+      .console-cabin {
+        width: min(380px, 100%);
+        padding: 24px 24px 22px;
+        border-radius: 32px;
+        border: 1px solid var(--panel-line);
+        background:
+          linear-gradient(180deg, rgba(40, 50, 89, 0.96), rgba(22, 29, 54, 0.98));
+        box-shadow: var(--shadow-deep);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .console-cabin::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(circle at top, rgba(91, 215, 217, 0.12), transparent 35%),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 30%);
+        pointer-events: none;
+      }
+
+      .console-cabin > * {
+        position: relative;
+        z-index: 1;
+      }
+
+      .panel-topline {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 28px;
+        gap: 12px;
+      }
+
+      .brand {
+        margin: 0;
+        font-size: 13px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--text-dim);
+      }
+
+      .status-pill {
+        padding: 8px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(109, 144, 219, 0.2);
+        background: rgba(27, 40, 73, 0.7);
+        color: var(--text-soft);
+        font-size: 13px;
+      }
+
+      .console-header {
+        display: grid;
+        gap: 10px;
+        justify-items: center;
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(34px, 8vw, 42px);
+        letter-spacing: 0.08em;
+        color: var(--accent-cyan);
+        text-shadow: 0 0 24px var(--accent-glow);
+      }
+
+      .subtitle {
+        margin: 0;
+        max-width: 270px;
+        color: var(--text-soft);
+        font-size: 13px;
+        line-height: 1.8;
+      }
+
+      .phase-card {
+        border-radius: 28px;
+        padding: 28px 20px;
+        background: linear-gradient(180deg, rgba(27, 35, 63, 0.96), rgba(23, 30, 57, 0.96));
+        border: 1px solid rgba(109, 144, 219, 0.14);
+        display: grid;
+        gap: 12px;
+        text-align: center;
+        margin-bottom: 24px;
+      }
+
+      .phase-label,
+      .section-title,
+      .progress-label,
+      .timer-label,
+      .helper-note {
+        margin: 0;
+        color: var(--text-soft);
+      }
+
+      .phase-label,
+      .section-title,
+      .progress-label,
+      .timer-label {
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      #session-phase {
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--text-main);
+        letter-spacing: 0.06em;
+      }
+
+      .phase-status {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        align-items: center;
+        font-size: 14px;
+        color: var(--text-soft);
+      }
+
+      #session-status {
+        color: var(--accent-cyan);
+      }
+
+      .progress-block {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 22px;
+      }
+
+      .progress-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+
+      #session-progress-value {
+        font-size: 20px;
+        color: var(--text-main);
+        font-weight: 600;
+      }
+
+      .progress-track {
+        height: 10px;
+        border-radius: 999px;
+        background: var(--progress-track);
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        width: 0%;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--progress-fill);
+        box-shadow: 0 0 16px rgba(86, 216, 216, 0.4);
+        transition: width 220ms ease;
+      }
+
+      .timer-block {
+        text-align: center;
+        margin-bottom: 22px;
+      }
+
+      #session-time {
+        display: block;
+        margin-top: 10px;
+        font-size: clamp(54px, 14vw, 72px);
+        font-weight: 300;
+        letter-spacing: 0.06em;
+        color: var(--text-main);
+      }
+
+      .console-controls {
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+
+      .control-button {
+        width: 62px;
+        height: 62px;
+        border-radius: 50%;
+        border: 1px solid rgba(120, 157, 229, 0.18);
+        background: linear-gradient(180deg, rgba(36, 76, 140, 0.96), rgba(19, 48, 95, 0.96));
+        color: var(--text-main);
+        cursor: pointer;
+        font-size: 22px;
+        line-height: 1;
+        box-shadow: 0 16px 28px rgba(5, 13, 34, 0.34);
+        transition: transform 160ms ease, box-shadow 160ms ease;
+      }
+
+      .control-button:hover {
+        transform: translateY(-2px);
+      }
+
+      .control-button:active {
+        transform: translateY(0);
+      }
+
+      #stop-button {
+        background: linear-gradient(180deg, rgba(68, 81, 119, 0.94), rgba(39, 47, 76, 0.94));
+      }
+
+      .helper-note {
+        text-align: center;
+        font-size: 13px;
+        line-height: 1.8;
+        margin-bottom: 18px;
+      }
+
+      .console-details {
+        display: grid;
+        gap: 14px;
+      }
+
+      .summary-grid,
+      .plan-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .summary-card,
+      .plan-metric {
+        padding: 16px 14px;
+        border-radius: 20px;
+        border: 1px solid rgba(109, 144, 219, 0.12);
+        background: rgba(33, 42, 76, 0.78);
+      }
+
+      .summary-label,
+      .plan-label {
+        margin: 0 0 10px;
+        font-size: 12px;
+        color: var(--text-dim);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .summary-value,
+      .plan-value {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--text-main);
+      }
+
+      .voice-panel {
+        padding: 16px 14px;
+        border-radius: 20px;
+        border: 1px solid rgba(109, 144, 219, 0.12);
+        background: rgba(33, 42, 76, 0.78);
+        display: grid;
+        gap: 10px;
+      }
+
+      .voice-topline {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .voice-button {
+        min-width: 74px;
+        justify-content: center;
+      }
+
+      .voice-status {
+        margin: 0;
+        color: var(--accent-cyan);
+        font-size: 13px;
+      }
+
+      .voice-copy {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.7;
+        color: var(--text-soft);
+      }
+
+      .emotion-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .emotion-chip {
+        border: 1px solid rgba(109, 144, 219, 0.18);
+        border-radius: 999px;
+        padding: 10px 14px;
+        background: rgba(37, 49, 90, 0.86);
+        color: var(--text-main);
+        cursor: pointer;
+        font-size: 14px;
+      }
+
+      audio {
+        display: none;
+      }
+
+      @media (max-width: 420px) {
+        .console-cabin {
+          padding: 20px 18px;
+          border-radius: 26px;
+        }
+
+        .summary-grid,
+        .plan-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .console-controls {
+          gap: 12px;
+        }
+
+        .control-button {
+          width: 58px;
+          height: 58px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <main class="console-cabin">
+        <div class="panel-topline">
+          <p class="brand">音乐疗愈系统</p>
+          <div class="status-pill">运行状态：<strong id="status">待机中</strong></div>
+        </div>
+
+        <header class="console-header">
+          <h1>疗愈进行中</h1>
+          <p class="subtitle">让音乐、节奏与光影陪你进入平稳而沉静的疗愈流程。</p>
+        </header>
+
+        <section class="phase-card session" aria-label="session information">
+          <p class="phase-label">当前阶段</p>
+          <strong id="session-phase">准备阶段</strong>
+          <div class="phase-status">
+            <span>疗程状态</span>
+            <strong id="session-status">准备中</strong>
+          </div>
+        </section>
+
+        <section class="progress-block">
+          <div class="progress-row">
+            <p class="progress-label">总体进度</p>
+            <strong id="session-progress-value">0%</strong>
+          </div>
+          <div class="progress-track" aria-label="session progress">
+            <div class="progress-fill" id="session-progress-fill"></div>
+          </div>
+        </section>
+
+        <section class="timer-block">
+          <p class="timer-label">剩余时间</p>
+          <strong id="session-time">15:00</strong>
+        </section>
+
+        <div class="console-controls">
+          <button class="control-button" id="start-button" type="button" aria-label="开始疗程">&#9654;</button>
+          <button class="control-button" id="playback-button" type="button" aria-label="播放音乐">&gt;</button>
+          <button class="control-button" id="stop-button" type="button" aria-label="停止疗程">&#9632;</button>
+        </div>
+
+        <p class="helper-note">点击暂停可以休息一下，点击停止可以结束当前疗程。</p>
+
+        <section class="console-details">
+          <div class="summary-grid">
+            <div class="summary-card">
+              <p class="summary-label">当前情绪</p>
+              <strong class="summary-value" id="emotion-state">放松</strong>
+            </div>
+            <div class="summary-card">
+              <p class="summary-label">音乐状态</p>
+              <strong class="summary-value" id="playback-status">未播放</strong>
+            </div>
+          </div>
+
+          <section class="voice-panel" aria-label="voice assistant">
+            <div class="voice-topline">
+              <p class="section-title">语音陪伴</p>
+              <button
+                class="emotion-chip voice-button"
+                id="voice-button"
+                type="button"
+              >语音</button>
+            </div>
+            <p class="voice-status" id="voice-status">待命中</p>
+            <p class="voice-copy">识别内容：<span id="voice-transcript">按一次开始录音，再按一次结束。本轮只处理一句话。</span></p>
+            <p class="voice-copy">疗愈回复：<span id="voice-reply">你可以说“开始疗程”“播放音乐”或“暂停音乐”。</span></p>
+          </section>
+
+          <section class="emotion" aria-label="emotion state">
+            <p class="section-title">情绪状态</p>
+            <div class="emotion-buttons">
+              <button class="emotion-chip" id="emotion-anxious-button" type="button">焦虑</button>
+              <button class="emotion-chip" id="emotion-relaxed-button" type="button">放松</button>
+              <button class="emotion-chip" id="emotion-fatigued-button" type="button">疲劳</button>
+            </div>
+          </section>
+
+          <section class="therapy-plan" aria-label="therapy plan">
+            <p class="section-title">疗程建议</p>
+            <div class="plan-grid">
+              <div class="plan-metric">
+                <p class="plan-label">音乐</p>
+                <strong class="plan-value" id="therapy-plan-music">舒缓治愈音乐</strong>
+              </div>
+              <div class="plan-metric">
+                <p class="plan-label">按摩</p>
+                <strong class="plan-value" id="therapy-plan-massage">中</strong>
+              </div>
+              <div class="plan-metric">
+                <p class="plan-label">香薰</p>
+                <strong class="plan-value" id="therapy-plan-aroma">洋甘菊</strong>
+              </div>
+              <div class="plan-metric">
+                <p class="plan-label">灯光</p>
+                <strong class="plan-value" id="therapy-plan-light">柔光</strong>
+              </div>
+            </div>
+          </section>
+
+          <audio id="voice-reply-audio" preload="none"></audio>
+          <audio id="therapy-audio" src="../music/test.mp3" preload="auto"></audio>
+        </section>
+      </main>
+    </div>
+    <script src="./renderer.js"></script>
+  </body>
+</html>
